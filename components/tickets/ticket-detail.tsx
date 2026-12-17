@@ -117,6 +117,7 @@ export function TicketDetail({
                 }}
                 canEdit={canEdit}
                 canDelete={canDelete}
+                redirectAfterDelete={isReporter ? "/my" : "/tickets"}
                 onMutate={onMutate}
               />
             ) : null}

@@ -30,6 +30,7 @@ export function TicketActions({
   defaults,
   canEdit,
   canDelete,
+  redirectAfterDelete,
   onMutate,
 }: {
   ticketId: string;
@@ -42,6 +43,15 @@ export function TicketActions({
   };
   canEdit: boolean;
   canDelete: boolean;
+  /**
+   * Where to land after a delete. "/my" only makes sense for a reporter withdrawing
+   * their OWN ticket — it's their ticket list. For staff/admin deleting someone
+   * else's ticket, "/my" means "Assigned to Me", which is very likely near-empty for
+   * an unassigned ticket and reads as "everything just got deleted" even though
+   * nothing else was touched. Defaults to "/my" to preserve the reporter-withdraws
+   * behavior when the caller doesn't need to distinguish.
+   */
+  redirectAfterDelete?: string;
   onMutate?: () => void;
 }) {
   const router = useRouter();
@@ -58,7 +68,17 @@ export function TicketActions({
       }
       toast.success(`Ticket ${number} moved to recycle bin`);
       setDeleteOpen(false);
-      router.push("/my");
+      router.push(redirectAfterDelete ?? "/my");
+      // When this is rendered inside the quick-view modal (components/tickets/
+      // ticket-sheet.tsx) and the destination is the page already open behind it
+      // (e.g. deleting from the modal while already on /tickets), router.push to an
+      // unchanged URL can be a no-op — the modal would be left showing this
+      // now-deleted ticket's stale data instead of closing. router.refresh() forces
+      // the current route's server data to refetch regardless, and onMutate (when
+      // wired by the modal) reloads this ticket, which surfaces the "couldn't load —
+      // it may have been removed" state instead of silently staying stale.
+      router.refresh();
+      onMutate?.();
     });
   }
 
