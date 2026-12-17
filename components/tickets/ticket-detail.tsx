@@ -50,11 +50,14 @@ export function TicketDetail({
   ticket,
   currentUser,
   onMutate,
+  onDeleted,
 }: {
   ticket: TicketDetailData;
   currentUser: SessionUser;
   /** Called after a mutation inside the detail (used to reload the Sheet). */
   onMutate?: () => void;
+  /** Called after this ticket is deleted (used to close the Sheet it's shown in). */
+  onDeleted?: () => void;
 }) {
   const isReporter = ticket.createdById === currentUser.id;
   const isAdmin = currentUser.role === "MIS_ADMIN";
@@ -119,6 +122,7 @@ export function TicketDetail({
                 canDelete={canDelete}
                 redirectAfterDelete={isReporter ? "/my" : "/tickets"}
                 onMutate={onMutate}
+                onDeleted={onDeleted}
               />
             ) : null}
           </div>

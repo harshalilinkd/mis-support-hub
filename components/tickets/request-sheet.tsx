@@ -57,6 +57,7 @@ export function RequestSheet({
               onMutate={() => {
                 if (number) void reload(number);
               }}
+              onDeleted={() => onOpenChange(false)}
             />
           ) : status === "error" ? (
             <div className="grid place-items-center py-16 text-center text-sm text-text-muted">

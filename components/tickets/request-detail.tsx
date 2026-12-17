@@ -48,12 +48,15 @@ export function RequestDetail({
   request,
   currentUser,
   onMutate,
+  onDeleted,
   owners = null,
   grantees = null,
 }: {
   request: RequestDetailData;
   currentUser: SessionUser;
   onMutate?: () => void;
+  /** Called after this request is deleted (used to close the Sheet it's shown in). */
+  onDeleted?: () => void;
   /** For the §13.5 log-a-system prompt. null = this host didn't supply them (the
    *  request sheet), which routes the prompt to the full detail page instead. */
   owners?: AssignableUser[] | null;
@@ -118,7 +121,11 @@ export function RequestDetail({
             />
           ) : null}
           {canDelete ? (
-            <RequestDelete ticketId={request.id} number={request.number} />
+            <RequestDelete
+              ticketId={request.id}
+              number={request.number}
+              onDeleted={onDeleted}
+            />
           ) : null}
         </div>
       </div>

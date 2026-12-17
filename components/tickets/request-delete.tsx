@@ -31,9 +31,13 @@ import {
 export function RequestDelete({
   ticketId,
   number,
+  onDeleted,
 }: {
   ticketId: string;
   number: string;
+  /** Called after a successful delete — wired by the quick-view modal to close
+   *  itself instead of being left open showing this now-removed request. */
+  onDeleted?: () => void;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -48,7 +52,9 @@ export function RequestDelete({
       }
       toast.success(`${number} moved to recycle bin`);
       setOpen(false);
+      onDeleted?.();
       router.push("/requests");
+      router.refresh();
     });
   }
 

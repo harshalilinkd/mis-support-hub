@@ -32,6 +32,7 @@ export function TicketActions({
   canDelete,
   redirectAfterDelete,
   onMutate,
+  onDeleted,
 }: {
   ticketId: string;
   number: string;
@@ -53,6 +54,15 @@ export function TicketActions({
    */
   redirectAfterDelete?: string;
   onMutate?: () => void;
+  /**
+   * Called after a successful delete, instead of onMutate — reloading a ticket
+   * that was just removed only produces a "couldn't load this ticket" state in
+   * place of a working view. When this is rendered inside the quick-view modal
+   * (components/tickets/ticket-sheet.tsx), the caller wires this to close that
+   * modal so the toast is the only thing the user sees, rather than a dead view
+   * left open behind it.
+   */
+  onDeleted?: () => void;
 }) {
   const router = useRouter();
   const [editOpen, setEditOpen] = useState(false);
@@ -68,17 +78,9 @@ export function TicketActions({
       }
       toast.success(`Ticket ${number} moved to recycle bin`);
       setDeleteOpen(false);
+      onDeleted?.();
       router.push(redirectAfterDelete ?? "/my");
-      // When this is rendered inside the quick-view modal (components/tickets/
-      // ticket-sheet.tsx) and the destination is the page already open behind it
-      // (e.g. deleting from the modal while already on /tickets), router.push to an
-      // unchanged URL can be a no-op — the modal would be left showing this
-      // now-deleted ticket's stale data instead of closing. router.refresh() forces
-      // the current route's server data to refetch regardless, and onMutate (when
-      // wired by the modal) reloads this ticket, which surfaces the "couldn't load —
-      // it may have been removed" state instead of silently staying stale.
       router.refresh();
-      onMutate?.();
     });
   }
 
